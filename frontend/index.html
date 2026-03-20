@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Travel - Panel de Administración</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <style>
+        /* Navegación entre secciones */
+        .nav-tabs {
+            display: flex;
+            background: rgba(255,255,255,0.15);
+            padding: 0 2rem;
+            gap: 0.5rem;
+        }
+ 
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.75);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+ 
+        .nav-tab:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+ 
+        .nav-tab.activo {
+            color: white;
+            border-bottom: 3px solid white;
+        }
+ 
+        /* Secciones */
+        .seccion {
+            display: none;
+        }
+ 
+        .seccion.activa {
+            display: block;
+        }
+ 
+        /* Panel habitaciones */
+        .habitaciones-panel {
+            margin-top: 0.5rem;
+            padding: 1.5rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+ 
+        .habitaciones-panel h3 {
+            font-size: 1.1rem;
+            color: #4338ca;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+ 
+        .habitaciones-panel table thead {
+            background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        }
+ 
+        .habitaciones-panel table td,
+        .habitaciones-panel table th {
+            padding: 0.6rem 0.8rem;
+            font-size: 0.9rem;
+        }
+ 
+        .ver-habitaciones-btn {
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #8b5cf6;
+            color: white;
+        }
+ 
+        .ver-habitaciones-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+        }
+ 
+        select {
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+ 
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 Aura Travel</h1>
+            <p>Panel de Administración</p>
+            <nav class="nav-tabs">
+                <button class="nav-tab activo" onclick="mostrarSeccion('clientes')">👥 Clientes</button>
+                <button class="nav-tab" onclick="mostrarSeccion('cabanas')">🏕️ Cabañas</button>
+            </nav>
+        </header>
+ 
+        <!-- ===== SECCIÓN CLIENTES ===== -->
+        <div id="seccion-clientes" class="seccion activa">
+            <div class="form-container">
+                <h2 class="form-title" id="clientes-form-title">Editar Cliente</h2>
+                <form id="form-clientes">
+                    <input type="hidden" id="id" value="">
+ 
+                    <div class="form-group">
+                        <label for="nroDocumento">Número de Documento</label>
+                        <input type="text" id="nroDocumento" placeholder="Ej: 12345678" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" placeholder="Ej: Juan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" placeholder="Ej: Pérez" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="correo">Correo</label>
+                        <input type="email" id="correo" placeholder="Ej: juan.perez@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" placeholder="Ej: +57 300 123 4567" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                        <button type="reset" class="btn btn-secondary">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+ 
+            <div class="list-container">
+                <h2>Lista de Clientes</h2>
+                <div id="lista" class="tabla-wrapper">
+                    <p style="text-align: center; color: #94a3b8;">Cargando clientes...</p>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- ===== SECCIÓN CABAÑAS ===== -->
+        <div id="seccion-cabanas" class="seccion">
+            <div class="form-container">
+                <h2 class="form-title" id="cabanas-form-title">➕ Nueva Cabaña</h2>
+                <form id="form-cabanas">
+                    <input type="hidden" id="cabana-id" value="">
+ 
+                    <div class="form-group">
+                        <label for="nombreCabana">Nombre de la Cabaña</label>
+                        <input type="text" id="nombreCabana" placeholder="Ej: Cabaña El Roble" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcionCabana">Descripción</label>
+                        <input type="text" id="descripcionCabana" placeholder="Ej: Cabaña con vista al lago" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacidadPersonas">Capacidad (personas)</label>
+                        <input type="number" id="capacidadPersonas" placeholder="Ej: 4" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="precioNoche">Precio por Noche ($)</label>
+                        <input type="number" id="precioNoche" placeholder="Ej: 150000" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="estadoCabana">Estado</label>
+                        <select id="estadoCabana">
+                            <option value="1">✅ Disponible</option>
+                            <option value="0">❌ No disponible</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Guardar</button>
+                        <button type="reset" class="btn btn-secondary" id="btnLimpiarCabana">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+ 
+            <div class="list-container">
+                <h2>Lista de Cabañas</h2>
+                <div id="lista-cabanas" class="tabla-wrapper">
+                    <p style="text-align: center; color: #94a3b8;">Cargando cabañas...</p>
+                </div>
+            </div>
+        </div>
+ 
+    </div>
+ 
+    <script src=".//pjs/main.js"></script>
+</body>
+</html>
