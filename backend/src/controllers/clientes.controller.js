@@ -1,7 +1,18 @@
-// Cliente controller es el encargado de recibir las peticiones
-// del cliente y enviar la respuesta al servidor
-
 const clienteService = require('../services/clientes.service');
+
+// Crear cliente
+const createCliente = async (req, res) => {
+    try {
+        const nuevoCliente = await clienteService.create(req.body);
+        res.status(201).json(nuevoCliente);
+    } catch (error) {
+        console.error('Error en createCliente:', error);
+        res.status(500).json({ 
+            message: 'Error al crear cliente', 
+            error: error.message 
+        });
+    }
+};
 
 // Obtener todos los clientes
 const getAllClientes = async (req, res) => {
@@ -58,7 +69,6 @@ const updateEstadoCliente = async (req, res) => {
     }
 };
 
-
 // Eliminar cliente
 const deleteCliente = async (req, res) => {
     try {
@@ -71,6 +81,7 @@ const deleteCliente = async (req, res) => {
 };
 
 module.exports = {
+    createCliente,
     getAllClientes,
     getClienteById,
     updateCliente,

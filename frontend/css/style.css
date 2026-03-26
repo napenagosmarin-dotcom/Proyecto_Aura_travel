@@ -232,3 +232,173 @@ table tbody tr:hover {
         margin: 0.1rem;
     }
 }
+
+
+/* Navegación entre secciones */
+.nav-tabs {
+    display: flex;
+    background: rgba(255,255,255,0.15);
+    padding: 0 2rem;
+    gap: 0.5rem;
+}
+
+.nav-tab {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.nav-tab:hover {
+    color: white;
+    background: rgba(255,255,255,0.1);
+}
+
+.nav-tab.activo {
+    color: white;
+    border-bottom: 3px solid white;
+}
+
+/* Secciones */
+.seccion {
+    display: none;
+}
+
+.seccion.activa {
+    display: block;
+}
+
+/* Panel de habitaciones */
+.habitaciones-panel {
+    margin-top: 0.5rem;
+    padding: 1.5rem;
+    background: #f0f4ff;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.habitaciones-panel h3 {
+    font-size: 1.1rem;
+    color: #4338ca;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.habitaciones-panel table thead {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+}
+
+.habitaciones-panel table td,
+.habitaciones-panel table th {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+.habitaciones-row-wrapper {
+    padding: 0 1rem 1rem 1rem;
+    background: #f8f9fa;
+}
+
+/* Botón habitaciones */
+.ver-habitaciones-btn {
+    padding: 0.5rem 1rem;
+    margin: 0.25rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: #8b5cf6;
+    color: white;
+}
+
+.ver-habitaciones-btn:hover {
+    background: #7c3aed;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* Select */
+select {
+    padding: 0.75rem;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Badges */
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-blue {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.badge-green {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+}
+
+.badge-red {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.badge-sm {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+/* Textos de estado vacío */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #94a3b8;
+}
+
+.empty-title {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-subtitle {
+    font-size: 0.9rem;
+}
+
+.empty-habitaciones {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    padding: 0.5rem 0;
+}
+
+.loading-text {
+    text-align: center;
+    color: #94a3b8;
+}
+
+.error-text {
+    color: #ef4444;
+}
+
+.text-center {
+    text-align: center;
+}

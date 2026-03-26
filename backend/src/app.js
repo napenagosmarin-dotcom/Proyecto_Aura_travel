@@ -10,8 +10,13 @@ const { notFound, errorHandler } = require('./errors/error.middleware');
 // Middleware para leer JSON
 app.use(express.json());
 
-// Servir archivos estáticos de la carpeta public
-app.use(express.static(path.join(__dirname, '../public')));
+// Servir archivos estáticos desde la carpeta frontend (CORREGIDO)
+app.use(express.static(path.join(__dirname, '../../frontend')));
+
+// Ruta principal: enviar index.html (CORREGIDO)
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '../../frontend/pages/index.html'));
+});
 
 // Ruta de prueba
 app.get('/api-info', (req, res) => {
@@ -31,7 +36,3 @@ app.use(notFound);
 app.use(errorHandler);
 
 module.exports = app;
-
-
-
-

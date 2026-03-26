@@ -1,5 +1,19 @@
 const db = require('../config/db');
 
+// Crear cliente
+const create = async (cliente) => {
+    const { NroDocumento, Nombre, Apellido, Correo, Telefono, Estado } = cliente;
+
+    const [result] = await db.execute(
+        `INSERT INTO clientes 
+        (NroDocumento, Nombre, Apellido, Correo, Telefono, Estado) 
+        VALUES (?, ?, ?, ?, ?, ?)`,
+        [NroDocumento, Nombre, Apellido, Correo, Telefono, Estado ?? 1]
+    );
+
+    return { IDCliente: result.insertId, ...cliente };
+};
+
 // Obtener todos los clientes
 const getAll = async () => {
     const [rows] = await db.execute('SELECT * FROM clientes');
@@ -20,7 +34,9 @@ const updateCliente = async (id, cliente) => {
     const { NroDocumento, Nombre, Apellido, Correo, Telefono } = cliente;
 
     await db.execute(
-        'UPDATE clientes SET NroDocumento=?, Nombre=?, Apellido=?, Correo=?, Telefono=? WHERE IDCliente=?',
+        `UPDATE clientes 
+         SET NroDocumento=?, Nombre=?, Apellido=?, Correo=?, Telefono=? 
+         WHERE IDCliente=?`,
         [NroDocumento, Nombre, Apellido, Correo, Telefono, id]
     );
 
@@ -45,6 +61,7 @@ const remove = async (id) => {
 };
 
 module.exports = {
+    create,
     getAll,
     getById,
     updateCliente,

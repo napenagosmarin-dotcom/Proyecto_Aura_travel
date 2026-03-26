@@ -1,144 +1,3 @@
-// NAVEGACIÓN
-function mostrarSeccion(seccion) {
-    // Ocultar todas las secciones
-    document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('activo'));
-
-    // Mostrar la sección activa
-    document.getElementById(`seccion-${seccion}`).classList.add('activa');
-    event.target.classList.add('activo');
-
-    // Cargar datos al cambiar de pestaña
-    if (seccion === 'clientes') listarClientes();
-    if (seccion === 'cabanas') listarCabanas();
-}
-
-
-
-// CLIENTES
-
-// Función para listar clientes
-async function listarClientes() {
-    const res = await fetch("/api/clientes");
-    if (!res.ok) {
-        console.error('error al listar clientes', res.status);
-        return;
-    }
-    const clientes = await res.json();
-
-    if (clientes.length === 0) {
-        document.getElementById("lista").innerHTML = `
-            <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">👥 No hay clientes registrados</p>
-                <p style="font-size: 0.9rem;">Agrega un nuevo cliente usando el formulario</p>
-            </div>
-        `;
-        return;
-    }
-
-    let html = `<table border='1'><thead><tr><th>Documento</th><th>Nombre</th><th>Apellido</th><th>Correo</th><th>Teléfono</th><th>Acciones</th></tr></thead><tbody>`;
-
-    clientes.forEach(c => {
-        const clienteId = c.IDCliente ?? c.idCliente ?? c.id;
-        html += `
-        <tr>
-            <td><strong>${c.NroDocumento}</strong></td>
-            <td>${c.Nombre}</td>
-            <td>${c.Apellido}</td>
-            <td>${c.Correo}</td>
-            <td><span style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600;">${c.Telefono}</span></td>
-            <td style="min-width: 200px;">
-                <button class="edit-btn" data-id="${clienteId}" data-nrodocumento="${c.NroDocumento}" data-nombre="${c.Nombre}" data-apellido="${c.Apellido}" data-correo="${c.Correo}" data-telefono="${c.Telefono}">✏️ Editar</button>
-                <button class="delete-btn" data-id="${clienteId}">🗑️ Eliminar</button>
-            </td>
-        </tr>`;
-    });
-
-    html += "</tbody></table>";
-    document.getElementById("lista").innerHTML = html;
-
-    document.querySelectorAll('.edit-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const id = btn.dataset.id;
-            prepararEdicion(id, btn.dataset.nrodocumento, btn.dataset.nombre, btn.dataset.apellido, btn.dataset.correo, btn.dataset.telefono);
-        });
-    });
-
-    document.querySelectorAll('.delete-btn').forEach(btn => {
-        btn.addEventListener('click', () => eliminarCliente(btn.dataset.id));
-    });
-}
-
-// Llenar el formulario para editar cliente
-function prepararEdicion(id, nroDocumento, nombre, apellido, correo, telefono) {
-    document.getElementById("id").value = id;
-    document.getElementById("nroDocumento").value = nroDocumento;
-    document.getElementById("nombre").value = nombre;
-    document.getElementById("apellido").value = apellido;
-    document.getElementById("correo").value = correo;
-    document.getElementById("telefono").value = telefono;
-
-    document.getElementById('clientes-form-title').textContent = '✏️ Editar Cliente';
-    document.querySelector('#seccion-clientes .form-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    document.getElementById("nroDocumento").focus();
-}
-
-// Editar cliente
-async function editar(id, NroDocumento, Nombre, Apellido, Correo, Telefono) {
-    if (!id || id === '') throw new Error('ID de cliente inválido');
-    const res = await fetch(`/api/clientes/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ NroDocumento, Nombre, Apellido, Correo, Telefono })
-    });
-    if (!res.ok) throw new Error('Error al actualizar cliente: ' + res.status);
-    return res;
-}
-
-// Eliminar cliente
-async function eliminarCliente(id) {
-    if (confirm("¿Estás seguro de que deseas eliminar este cliente?")) {
-        try {
-            await fetch(`/api/clientes/${id}`, { method: "DELETE" });
-            listarClientes();
-        } catch (err) {
-            console.error('Error al eliminar:', err);
-            alert('Error al eliminar el cliente');
-        }
-    }
-}
-
-// Evento formulario clientes
-document.getElementById("form-clientes").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const id = document.getElementById("id").value;
-    const nroDocumento = document.getElementById("nroDocumento").value;
-    const nombre = document.getElementById("nombre").value;
-    const apellido = document.getElementById("apellido").value;
-    const correo = document.getElementById("correo").value;
-    const telefono = document.getElementById("telefono").value;
-
-    try {
-        if (id && id !== '') {
-            await editar(id, nroDocumento, nombre, apellido, correo, telefono);
-            alert('✅ ¡Cliente actualizado correctamente!');
-        } else {
-            alert('❌ Error: Para crear clientes usa la ruta POST en tu API');
-        }
-    } catch (err) {
-        console.error('error en submit:', err);
-        alert('❌ Error: ' + err.message);
-    }
-
-    document.getElementById("form-clientes").reset();
-    document.getElementById("id").value = "";
-    document.getElementById('clientes-form-title').textContent = 'Editar Cliente';
-    listarClientes();
-});
-
-
-// CABAÑAS
-
 const panelsAbiertos = new Set();
 
 // Listar cabañas
@@ -152,9 +11,9 @@ async function listarCabanas() {
 
     if (cabanas.length === 0) {
         document.getElementById('lista-cabanas').innerHTML = `
-            <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">🏕️ No hay cabañas registradas</p>
-                <p style="font-size: 0.9rem;">Agrega una nueva cabaña usando el formulario</p>
+            <div class="empty-state">
+                <p class="empty-title">🏕️ No hay cabañas registradas</p>
+                <p class="empty-subtitle">Agrega una nueva cabaña usando el formulario</p>
             </div>
         `;
         return;
@@ -178,35 +37,31 @@ async function listarCabanas() {
     cabanas.forEach(c => {
         const cabanaId = c.IDCabana;
         const estadoBadge = c.Estado
-            ? `<span style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600;">✅ Disponible</span>`
-            : `<span style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600;">❌ No disponible</span>`;
+            ? `<span class="badge badge-green">✅ Disponible</span>`
+            : `<span class="badge badge-red">❌ No disponible</span>`;
 
         html += `
         <tr>
             <td><strong>${cabanaId}</strong></td>
             <td>${c.NombreCabana}</td>
             <td>${c.Descripcion}</td>
-            <td style="text-align:center;">${c.CapacidadPersonas ?? '-'} 👤</td>
-            <td>
-                <span style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600;">
-                    $${Number(c.PrecioNoche).toLocaleString('es-CO')}
-                </span>
-            </td>
+            <td class="text-center">${c.CapacidadPersonas ?? '-'} 👤</td>
+            <td><span class="badge badge-blue">$${Number(c.PrecioNoche).toLocaleString('es-CO')}</span></td>
             <td>${estadoBadge}</td>
-            <td style="min-width: 240px;">
+            <td style="min-width: 280px; white-space: nowrap;">
                 <button class="ver-habitaciones-btn" data-id="${cabanaId}">🛏️ Habitaciones</button>
-                <button class="edit-cabana-btn"
+                <button class="edit-btn edit-cabana-btn"
                     data-id="${cabanaId}"
                     data-nombrecabana="${c.NombreCabana}"
                     data-descripcion="${c.Descripcion}"
                     data-capacidadpersonas="${c.CapacidadPersonas ?? ''}"
                     data-precionoche="${c.PrecioNoche}"
                     data-estado="${c.Estado}">✏️ Editar</button>
-                <button class="delete-cabana-btn" data-id="${cabanaId}">🗑️ Eliminar</button>
+                <button class="delete-btn delete-cabana-btn" data-id="${cabanaId}">🗑️ Eliminar</button>
             </td>
         </tr>
         <tr id="habitaciones-row-${cabanaId}" style="display:none;">
-            <td colspan="7" style="padding: 0 1rem 1rem 1rem; background: #f8f9fa;">
+            <td colspan="7" class="habitaciones-row-wrapper">
                 <div class="habitaciones-panel" id="habitaciones-panel-${cabanaId}">
                     <h3>🛏️ Habitaciones de: ${c.NombreCabana}</h3>
                     <div id="habitaciones-lista-${cabanaId}">Cargando...</div>
@@ -263,10 +118,7 @@ async function toggleHabitaciones(idCabana) {
         const habitaciones = await res.json();
 
         if (habitaciones.length === 0) {
-            listaDiv.innerHTML = `
-                <p style="color: #94a3b8; font-size: 0.9rem; padding: 0.5rem 0;">
-                    🛏️ Esta cabaña no tiene habitaciones asignadas aún.
-                </p>`;
+            listaDiv.innerHTML = `<p class="empty-habitaciones">🛏️ Esta cabaña no tiene habitaciones asignadas aún.</p>`;
             return;
         }
 
@@ -285,19 +137,15 @@ async function toggleHabitaciones(idCabana) {
 
         habitaciones.forEach(h => {
             const estadoHab = h.Estado
-                ? `<span style="background:#22c55e; color:white; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.8rem; font-weight:600;">✅ Activa</span>`
-                : `<span style="background:#ef4444; color:white; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.8rem; font-weight:600;">❌ Inactiva</span>`;
+                ? `<span class="badge badge-green badge-sm">✅ Activa</span>`
+                : `<span class="badge badge-red badge-sm">❌ Inactiva</span>`;
 
             tablaHab += `
                 <tr>
                     <td><strong>${h.IDHabitacion}</strong></td>
                     <td>${h.NombreHabitacion || '-'}</td>
                     <td>${h.Descripcion || '-'}</td>
-                    <td>
-                        <span style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color:white; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.85rem; font-weight:600;">
-                            $${h.Costo ? Number(h.Costo).toLocaleString('es-CO') : '0'}
-                        </span>
-                    </td>
+                    <td><span class="badge badge-blue badge-sm">$${h.Costo ? Number(h.Costo).toLocaleString('es-CO') : '0'}</span></td>
                     <td>${estadoHab}</td>
                 </tr>`;
         });
@@ -307,7 +155,7 @@ async function toggleHabitaciones(idCabana) {
 
     } catch (err) {
         console.error('Error cargando habitaciones:', err);
-        listaDiv.innerHTML = `<p style="color:#ef4444;">❌ Error al cargar habitaciones</p>`;
+        listaDiv.innerHTML = `<p class="error-text">❌ Error al cargar habitaciones</p>`;
     }
 }
 
@@ -395,5 +243,3 @@ document.getElementById('btnLimpiarCabana').addEventListener('click', () => {
     document.getElementById('cabana-id').value = '';
     document.getElementById('cabanas-form-title').textContent = '➕ Nueva Cabaña';
 });
-
-listarClientes();
