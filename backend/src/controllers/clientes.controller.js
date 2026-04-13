@@ -1,91 +1,72 @@
-const clienteService = require('../services/clientes.service');
+/**
+ * Controller: Clientes
+ */
 
-// Crear cliente
-const createCliente = async (req, res) => {
-    try {
-        const nuevoCliente = await clienteService.create(req.body);
-        res.status(201).json(nuevoCliente);
-    } catch (error) {
-        console.error('Error en createCliente:', error);
-        res.status(500).json({ 
-            message: 'Error al crear cliente', 
-            error: error.message 
-        });
-    }
-};
+import { Cliente } from '../models/models.cliente.js';
 
-// Obtener todos los clientes
-const getAllClientes = async (req, res) => {
-    try {
-        const clientes = await clienteService.getAll();
-        res.json(clientes);
-    } catch (error) {
-        console.error('Error en getAllClientes:', error);
-        res.status(500).json({ message: 'Error al obtener clientes', error: error.message });
-    }
-};
+export const ClientesController = {
 
-// Obtener cliente por IDCliente
-const getClienteById = async (req, res) => {
-    try {
-        const cliente = await clienteService.getById(req.params.IDCliente);
-
-        if (cliente) {
-            res.json(cliente);
-        } else {
-            res.status(404).json({ message: "Cliente no encontrado" });
+    async getAllClientes(req, res) {
+        try {
+            const clientes = await Cliente.getAll();
+            res.json(clientes);
+        } catch (error) {
+            res.status(500).json({ error: 'Error al listar clientes', details: error.message });
         }
-    } catch (error) {
-        console.error('Error en getClienteById:', error);
-        res.status(500).json({ message: 'Error al obtener cliente', error: error.message });
-    }
-};
+    },
 
-// Editar cliente
-const updateCliente = async (req, res) => {
-    try {
-        const cliente = await clienteService.updateCliente(
-            req.params.IDCliente,
-            req.body
-        );
-        res.json(cliente);
-    } catch (error) {
-        console.error('Error en updateCliente:', error);
-        res.status(500).json({ message: 'Error al actualizar cliente', error: error.message });
-    }
-};
+    async getClienteById(req, res) {
+        try {
+            const cliente = await Cliente.getById(req.params.IDCliente);
+            if (!cliente) return res.status(404).json({ error: 'Cliente no encontrado' });
+            res.json(cliente);
+        } catch (error) {
+            res.status(500).json({ error: 'Error al obtener cliente', details: error.message });
+        }
+    },
 
-// Estado del cliente
-const updateEstadoCliente = async (req, res) => {
-    try {
-        const cliente = await clienteService.updateEstadoCliente(
-            req.params.IDCliente,
-            req.body.Estado
-        );
-        res.json(cliente);
-    } catch (error) {
-        console.error('Error en updateEstadoCliente:', error);
-        res.status(500).json({ message: 'Error al actualizar estado', error: error.message });
-    }
-};
+    async createCliente(req, res) {
+        try {
+            const nuevoCliente = await Cliente.create(req.body);
+            res.status(201).json(nuevoCliente);
+        } catch (error) {
+            res.status(500).json({ error: 'Error al crear cliente', details: error.message });
+        }
+    },
 
-// Eliminar cliente
-const deleteCliente = async (req, res) => {
-    try {
-        await clienteService.remove(req.params.IDCliente);
-        res.json({ message: "Cliente eliminado" });
-    } catch (error) {
-        console.error('Error en deleteCliente:', error);
-        res.status(500).json({ message: 'Error al eliminar cliente', error: error.message });
-    }
-};
+    async updateCliente(req, res) {
+        try {
+            const actualizado = await Cliente.update(req.params.IDCliente, req.body);
+            if (!actualizado) return res.status(404).json({ error: 'Cliente no encontrado' });
+            res.json({ message: 'Cliente actualizado correctamente' });
+        } catch (error) {
+            res.status(500).json({ error: 'Error al actualizar cliente', details: error.message });
+        }
+    },
 
-module.exports = {
-    createCliente,
-    getAllClientes,
-    getClienteById,
-    updateCliente,
-    updateEstadoCliente,
-    deleteCliente
+    // ✅ CORREGIDO: usa Cliente.updateEstado() en vez de Cliente.update()
+    async updateEstadoCliente(req, res) {
+        try {
+            const { Estado } = req.body;
+            if (Estado === undefined || Estado === null) {
+                return res.status(400).json({ error: 'El campo Estado es requerido' });
+            }
+            const actualizado = await Cliente.updateEstado(req.params.IDCliente, Estado);
+            if (!actualizado) return res.status(404).json({ error: 'Cliente no encontrado' });
+            res.json({ message: 'Estado actualizado correctamente' });
+        } catch (error) {
+            res.status(500).json({ error: 'Error al actualizar estado', details: error.message });
+        }
+    },
+
+    async deleteCliente(req, res) {
+        try {
+            const eliminado = await Cliente.delete(req.params.IDCliente);
+            if (!eliminado) return res.status(404).json({ error: 'Cliente no encontrado' });
+            res.json({ message: 'Cliente eliminado correctamente' });
+        } catch (error) {
+            res.status(500).json({ error: 'Error al eliminar cliente', details: error.message });
+        }
+    }
 };
 

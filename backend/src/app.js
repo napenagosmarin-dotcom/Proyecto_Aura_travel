@@ -1,38 +1,47 @@
-const express = require('express');
-const path = require('path');
+// backend/src/app.js
+import express from 'express';
+import cors from 'cors';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+// __dirname equivalente para ES Modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
 const app = express();
 
-const clientesRoutes = require('./routes/clientes.routes');
-const cabanaRoutes   = require('./routes/cabanas.routes');
-
-const { notFound, errorHandler } = require('./errors/error.middleware');
-
-// Middleware para leer JSON
+// Middlewares
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Servir archivos estáticos desde la carpeta frontend (CORREGIDO)
-app.use(express.static(path.join(__dirname, '../../frontend')));
+// Servir archivos estáticos desde frontend
+app.use(express.static(join(__dirname, '../../frontend')));
 
-// Ruta principal: enviar index.html (CORREGIDO)
+// Ruta principal: enviar index.html
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../../frontend/pages/index.html'));
+    res.sendFile(join(__dirname, '../../frontend/index.html'));
 });
 
 // Ruta de prueba
 app.get('/api-info', (req, res) => {
-    res.json({ message: 'API de Aura Travel funcionando', version: '1.0.0' });
+    res.json({ 
+        message: 'API de Aura Travel funcionando', 
+        version: '1.0.0' 
+    });
 });
 
-// Rutas de clientes
-app.use('/api', clientesRoutes);
+// Rutas de clientes y cabañas
+import clientesRoutes from './routes/clientes.routes.js';
+import cabanaRoutes from './routes/cabanas.routes.js';
 
-// Rutas de cabañas
+app.use('/api', clientesRoutes);
 app.use('/api', cabanaRoutes);
 
-// Manejo de errores 404
+// Middleware de errores (404 y 500)
+import { notFound, errorHandler } from './middlewares/error.middleware.js';
 app.use(notFound);
-
-// Manejo general de errores
 app.use(errorHandler);
 
-module.exports = app;
+// ✅ Exportación para ES Modules
+export default app;

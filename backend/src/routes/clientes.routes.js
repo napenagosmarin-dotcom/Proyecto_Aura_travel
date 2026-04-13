@@ -1,14 +1,15 @@
-const express = require('express');
+import express from 'express';
+import { ClientesController } from '../controllers/clientes.controller.js';
+import { validarCliente } from '../middlewares/validation.middleware.js';
+
 const router = express.Router();
 
-const clientesController = require('../controllers/clientes.controller');
+router.post('/clientes', validarCliente, ClientesController.createCliente);
+router.get('/clientes', ClientesController.getAllClientes);
+router.get('/clientes/:IDCliente', ClientesController.getClienteById);
+router.put('/clientes/:IDCliente', validarCliente, ClientesController.updateCliente);
+router.put('/clientes/:IDCliente/estado', ClientesController.updateEstadoCliente);
+router.delete('/clientes/:IDCliente', ClientesController.deleteCliente);
 
-router.post('/clientes', clientesController.createCliente);
-router.get('/clientes', clientesController.getAllClientes);
-router.get('/clientes/:IDCliente', clientesController.getClienteById);
-router.put('/clientes/:IDCliente', clientesController.updateCliente);
-router.put('/clientes/:IDCliente/estado', clientesController.updateEstadoCliente);
-router.delete('/clientes/:IDCliente', clientesController.deleteCliente);
-
-module.exports = router;
+export default router;
 

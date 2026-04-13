@@ -1,0 +1,10 @@
+{
+  "watch": ["server.js", "src/"],
+  "ignore": ["tests/", "node_modules/**"],
+  "ext": "js",
+  "exec": "node",
+  "events": {
+    "restart": "echo '✅ Servidor reiniciado automáticamente...'",
+    "crash": "echo '❌ El servidor se crasheó, reiniciando...'"
+  }
+}
