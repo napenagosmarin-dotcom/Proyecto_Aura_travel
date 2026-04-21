@@ -45,7 +45,8 @@ export function rowCabana(c) {
         ? `<span class="badge badge-green">✅ Disponible</span>`
         : `<span class="badge badge-red">❌ No disponible</span>`;
 
-    const imagenUrl = c.ImagenUrl || c.imagen || '';
+    // 🔧 CORRECCIÓN: Se cambió c.ImagenUrl por c.ImagenCabana
+    const imagenUrl = c.ImagenCabana || c.imagen || '';
     
     // Miniatura de imagen o ícono de placeholder
     const miniatura = imagenUrl && imagenUrl.trim() !== ''
